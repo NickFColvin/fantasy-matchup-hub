@@ -108,3 +108,19 @@ input:focus, select:focus { border-color:#617494; box-shadow:0 0 0 3px rgba(97,1
   .player-points { font-size:11px; }
   .input-row { flex-direction:column; }
 }
+.matchup-panel.yahoo { border-top: 3px solid var(--yahoo); }
+.yahoo-link { display:flex; align-items:center; justify-content:center; text-decoration:none; }
+.yahoo-button.secondary { border:1px solid rgba(154,99,255,.42); background:rgba(154,99,255,.15); color:#d9c7ff; }
+.connection-state { display:inline-flex; align-items:center; gap:4px; margin:18px 0 8px; border:1px solid rgba(43,228,167,.25); border-radius:999px; padding:8px 11px; color:var(--green); font-size:12px; font-weight:800; }
+.pending-box { margin:18px 0 0; border:1px solid rgba(154,99,255,.28); border-radius:12px; background:rgba(154,99,255,.08); color:#c6b6e9; padding:14px; font-size:13px; line-height:1.55; }
+.disconnect-button { min-height:38px; border:1px solid var(--line); border-radius:9px; background:transparent; color:var(--muted); padding:0 12px; font-size:11px; font-weight:800; }
+.disconnect-button:hover { color:var(--text); border-color:#617494; }
+.disconnect-button.full { width:100%; margin-top:9px; }
+.provider-tools { display:flex; gap:8px; align-items:stretch; margin-bottom:9px; }
+.provider-tools .league-picker { flex:1; margin:0; }
+.provider-tools .disconnect-button { align-self:stretch; }
+.yahoo-week { border-color:rgba(154,99,255,.24); }
+@media (max-width: 600px) {
+  .provider-tools { flex-direction:column; }
+  .provider-tools .disconnect-button { min-height:42px; }
+}

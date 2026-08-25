@@ -44,3 +44,21 @@ export type SleeperApiResponse = {
   leagues: SleeperLeagueOption[];
   matchup: NormalizedMatchup | null;
 };
+
+
+export type YahooLeagueOption = {
+  leagueKey: string;
+  teamKey: string;
+  teamName: string;
+  name: string;
+};
+
+export type YahooApiResponse = {
+  connected: boolean;
+  approvalPending: boolean;
+  message: string;
+  week: number;
+  season: string;
+  leagues: YahooLeagueOption[];
+  matchup: NormalizedMatchup | null;
+};
