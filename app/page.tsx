@@ -5,10 +5,11 @@ import MatchupPanel from "@/components/MatchupPanel";
 import type { SleeperApiResponse, YahooApiResponse } from "@/lib/types";
 
 const REFRESH_MS = 30_000;
-const DEFAULT_SLEEPER_USERNAME = "NickFColvin";
+const SLEEPER_USERNAME_KEY = "matchupHub.sleeperUsername";
+const SLEEPER_LEAGUE_KEY = "matchupHub.sleeperLeagueId";
 
 export default function Home() {
-  const [username, setUsername] = useState(DEFAULT_SLEEPER_USERNAME);
+  const [username, setUsername] = useState("");
   const [savedUsername, setSavedUsername] = useState("");
   const [leagueId, setLeagueId] = useState("");
   const [week, setWeek] = useState<number | null>(null);
@@ -37,7 +38,12 @@ export default function Home() {
       if (!response.ok) throw new Error(json.error || "Could not load Sleeper");
       setData(json);
       setSavedUsername(name);
-      if (json.matchup?.leagueId && !selectedLeague) setLeagueId(json.matchup.leagueId);
+      window.localStorage.setItem(SLEEPER_USERNAME_KEY, name);
+      const resolvedLeagueId = selectedLeague || json.matchup?.leagueId || "";
+      if (resolvedLeagueId) {
+        setLeagueId(resolvedLeagueId);
+        window.localStorage.setItem(SLEEPER_LEAGUE_KEY, resolvedLeagueId);
+      }
       if (typeof json.week === "number") setWeek(json.week);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load Sleeper");
@@ -88,9 +94,16 @@ export default function Home() {
     if (!firstLoad.current) return;
     firstLoad.current = false;
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get("sleeper") || DEFAULT_SLEEPER_USERNAME;
-    setUsername(fromUrl);
-    void loadSleeper(fromUrl);
+    const fromUrl = params.get("sleeper")?.trim() || "";
+    const rememberedUsername = window.localStorage.getItem(SLEEPER_USERNAME_KEY)?.trim() || "";
+    const rememberedLeague = window.localStorage.getItem(SLEEPER_LEAGUE_KEY)?.trim() || "";
+    const initialUsername = fromUrl || rememberedUsername;
+
+    if (initialUsername) {
+      setUsername(initialUsername);
+      setLeagueId(rememberedLeague);
+      void loadSleeper(initialUsername, fromUrl ? undefined : rememberedLeague || undefined);
+    }
 
     void fetch("/api/yahoo/status", { cache: "no-store" })
       .then((response) => response.json())
@@ -117,6 +130,7 @@ export default function Home() {
 
   function changeLeague(value: string) {
     setLeagueId(value);
+    window.localStorage.setItem(SLEEPER_LEAGUE_KEY, value);
     setWeek(null);
     void loadSleeper(savedUsername || username.trim(), value);
   }
@@ -125,6 +139,17 @@ export default function Home() {
     if (nextWeek < 1 || nextWeek > 18) return;
     setWeek(nextWeek);
     void loadSleeper(savedUsername || username.trim(), leagueId, nextWeek);
+  }
+
+  function disconnectSleeper() {
+    setData(null);
+    setSavedUsername("");
+    setUsername("");
+    setLeagueId("");
+    setWeek(null);
+    setError("");
+    window.localStorage.removeItem(SLEEPER_USERNAME_KEY);
+    window.localStorage.removeItem(SLEEPER_LEAGUE_KEY);
   }
 
   function changeYahooLeague(value: string) {
@@ -177,14 +202,20 @@ export default function Home() {
             </section>
           ) : (
             <>
-              {data.leagues.length > 1 && (
-                <div className="league-picker">
-                  <label htmlFor="leagueSelect">Sleeper league</label>
-                  <select id="leagueSelect" value={leagueId} onChange={(e) => changeLeague(e.target.value)}>
-                    {data.leagues.map((league) => <option key={league.leagueId} value={league.leagueId}>{league.name}</option>)}
-                  </select>
+              <div className="provider-tools sleeper-tools">
+                <div className="connected-user" title={savedUsername}>
+                  <span className="status-dot" /> Sleeper: @{savedUsername}
                 </div>
-              )}
+                {data.leagues.length > 1 && (
+                  <div className="league-picker sleeper-picker">
+                    <label htmlFor="leagueSelect">Sleeper league</label>
+                    <select id="leagueSelect" value={leagueId} onChange={(e) => changeLeague(e.target.value)}>
+                      {data.leagues.map((league) => <option key={league.leagueId} value={league.leagueId}>{league.name}</option>)}
+                    </select>
+                  </div>
+                )}
+                <button className="disconnect-button" type="button" onClick={disconnectSleeper}>Change Sleeper user</button>
+              </div>
               <div className="week-nav" aria-label="Sleeper matchup week navigation">
                 <button type="button" onClick={() => changeWeek((week || data.week) - 1)} disabled={(week || data.week) <= 1 || loading}>← Previous</button>
                 <span>Week {week || data.week}</span>
@@ -254,7 +285,7 @@ export default function Home() {
       </div>
 
       <footer className="footer-note">
-        <strong>MVP 2:</strong> Sleeper is live. Yahoo OAuth is wired and will automatically test Fantasy API access after you connect; full Yahoo matchup data appears once Yahoo approves the application.
+        <strong>Multi-user ready:</strong> Sleeper connections are saved only in each visitor’s browser. Yahoo uses a separate OAuth session for each visitor; full Yahoo matchup data appears once Yahoo approves Fantasy API access.
       </footer>
     </main>
   );

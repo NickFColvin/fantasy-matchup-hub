@@ -124,3 +124,12 @@ input:focus, select:focus { border-color:#617494; box-shadow:0 0 0 3px rgba(97,1
   .provider-tools { flex-direction:column; }
   .provider-tools .disconnect-button { min-height:42px; }
 }
+
+.connected-user { display:flex; align-items:center; gap:5px; min-height:46px; max-width:220px; border:1px solid rgba(43,228,167,.22); border-radius:11px; background:rgba(43,228,167,.055); color:var(--green); padding:0 12px; font-size:11px; font-weight:850; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sleeper-tools { align-items:stretch; }
+.sleeper-tools .sleeper-picker { min-width:0; }
+.sleeper-tools .disconnect-button { min-height:46px; }
+@media (max-width: 760px) {
+  .sleeper-tools { flex-direction:column; }
+  .connected-user { max-width:none; width:100%; }
+}
