@@ -133,3 +133,45 @@ input:focus, select:focus { border-color:#617494; box-shadow:0 0 0 3px rgba(97,1
   .sleeper-tools { flex-direction:column; }
   .connected-user { max-width:none; width:100%; }
 }
+
+/* Installable phone app controls */
+.install-wrap {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: min(330px, calc(100vw - 28px));
+}
+.install-button {
+  min-height: 46px;
+  border: 1px solid rgba(43,228,167,.32);
+  border-radius: 999px;
+  background: rgba(12,20,31,.96);
+  color: var(--text);
+  padding: 0 16px;
+  box-shadow: 0 12px 38px rgba(0,0,0,.36);
+  font-size: 12px;
+  font-weight: 900;
+  backdrop-filter: blur(12px);
+}
+.install-button:hover { border-color: rgba(43,228,167,.7); }
+.install-icon { display:inline-grid; place-items:center; width:22px; height:22px; margin-right:7px; border-radius:50%; background:rgba(43,228,167,.1); color:var(--green); }
+.ios-install-help, .install-hint {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(12,20,31,.97);
+  color: var(--muted);
+  padding: 11px 12px;
+  box-shadow: 0 12px 38px rgba(0,0,0,.36);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ios-install-help strong, .install-hint strong { color: var(--text); }
+@media (display-mode: standalone) {
+  .app-shell { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: max(36px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  .install-wrap { left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); max-width:none; }
+  .install-button { width:100%; }
+}

@@ -37,3 +37,7 @@ npm run dev
 Open http://localhost:3000.
 
 > Note: Yahoo currently requires an HTTPS redirect URI for the registered developer application, so production on Vercel is the primary Yahoo OAuth test environment.
+
+## Phone app / PWA
+
+This project is installable as a Progressive Web App on iPhone and Android. It includes a web app manifest, Apple touch icon, Android/maskable icons, standalone display mode, and a lightweight service worker. On Android, supported browsers can show an Install prompt. On iPhone, open the production URL in Safari, tap Share, then Add to Home Screen.
